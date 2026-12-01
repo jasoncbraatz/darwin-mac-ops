@@ -102,4 +102,4 @@ bbbraatz	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/DOD-bbBraatz-SESSI
 bbizer	~/repos/bbizer	$HOME/repos/bbizer/docs/SESSION-DOD-bbizer-01.md	cat $HOME/repos/bbizer/docs/SESSION-DOD-bbizer-01.md
 qanightly	~/repos/claude-blackbook	$HOME/repos/claude-blackbook/docs/QA-DIRECTOR-NIGHTLY.md	$HOME/Scripts/hat qa
 qapreflight	~/repos/claude-blackbook	$HOME/repos/claude-blackbook/docs/QA-PREFLIGHT.md	$HOME/Scripts/hat qa
-p158novemberelevation	braatzio-plan	docs/dod/qaDirector-2026-12-01-p158-202611.md	~/Scripts/outcome check --train 202611
+p158novemberelevation	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/dod/qaDirector-2026-12-01-p158-202611.md	$HOME/Scripts/hat qa
