@@ -103,3 +103,4 @@ bbizer	~/repos/bbizer	$HOME/repos/bbizer/docs/SESSION-DOD-bbizer-01.md	cat $HOME
 qanightly	~/repos/claude-blackbook	$HOME/repos/claude-blackbook/docs/QA-DIRECTOR-NIGHTLY.md	$HOME/Scripts/hat qa
 qapreflight	~/repos/claude-blackbook	$HOME/repos/claude-blackbook/docs/QA-PREFLIGHT.md	$HOME/Scripts/hat qa
 p158novemberelevation	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/dod/qaDirector-2026-12-01-p158-202611.md	$HOME/Scripts/hat qa
+wozline	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/dod/wozLine-01-2026-12-02-the-line.md	cat $HOME/repos/braatzio-plan/docs/dod/wozLine-01-2026-12-02-the-line.md
