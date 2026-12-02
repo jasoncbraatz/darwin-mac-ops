@@ -105,3 +105,4 @@ qapreflight	~/repos/claude-blackbook	$HOME/repos/claude-blackbook/docs/QA-PREFLI
 p158novemberelevation	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/dod/qaDirector-2026-12-01-p158-202611.md	$HOME/Scripts/hat qa
 wozline	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/dod/wozLine-01-2026-12-02-the-line.md	cat $HOME/repos/braatzio-plan/docs/dod/wozLine-01-2026-12-02-the-line.md
 wozcarrier	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/handoffs/wozCarrier-01-DoD.md	cat $HOME/repos/braatzio-plan/docs/handoffs/wozCarrier-01-DoD.md
+wozstripe	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/DOD-wozStripe-01.md	cat $HOME/repos/braatzio-plan/docs/DOD-wozStripe-01.md
