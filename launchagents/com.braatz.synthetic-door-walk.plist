@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  com.braatz.synthetic-door-walk — nightly WALKER for ledgerSyntheticDoor (SM card
+  1218943645712075). Runs v3/ops/synthetic-door-walk.sh from darwin: it ssh's into
+  flowers (arm + read outbox/journal/DB) and feynman (headless Chromium, ruling
+  #326's install) in the same run, so it must run from a box that resolves BOTH
+  ssh aliases -- flowers itself cannot reach feynman (no hostname resolution for
+  that alias), which is why this lives on darwin and not as a flowers-side timer.
+
+  Writes v4/product/synthetic-door/walk-receipt.json, the ONLY input
+  docs/verify-ledgersyntheticdoor.sh (D1-D4) grades. A receipt older than its 36h
+  freshness bound reads RED on its own -- this timer is what keeps it fresh.
+
+  Install:   place this file, then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.braatz.synthetic-door-walk.plist`
+  Disarm:    launchctl bootout gui/$(id -u)/com.braatz.synthetic-door-walk; rm this file
+  Run now:   launchctl kickstart -k gui/$(id -u)/com.braatz.synthetic-door-walk
+  Verify:    bash ~/repos/braatzio-plan/docs/verify-ledgersyntheticdoor.sh
+  Log:       /tmp/synthetic-door-walk.out / /tmp/synthetic-door-walk.err
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.braatz.synthetic-door-walk</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/jasoncbraatz/repos/braatzio-plan/v3/ops/synthetic-door-walk.sh</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>2</integer>
+        <key>Minute</key><integer>47</integer>
+    </dict>
+
+    <!-- Do NOT run at load -- arming/reloading the agent is not evidence the walk ran. -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/synthetic-door-walk.out</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/synthetic-door-walk.err</string>
+
+    <!-- launchd hands jobs a minimal PATH; ssh, scp, curl, shasum and python3 are spread
+         across all of these. -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+</dict>
+</plist>
