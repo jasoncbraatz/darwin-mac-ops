@@ -15,8 +15,11 @@
         "apiKey": "{env:DEEPINFRA_API_KEY}"
       },
       "models": {
-        "Qwen/Qwen3-Coder-480B-A35B-Instruct": {
-          "name": "qwen3-coder-480b (cheap rail primary)"
+        // 2026-12-07 (nightCrew i2776, ruling #1578 PROVISIONAL, SM 1221004768806591): re-pinned
+        // from the un-suffixed id, which DeepInfra deprecated 2026-04-30 and had been silently
+        // serving as this -Turbo id since at least 2026-11-30. Undo: git revert this commit.
+        "Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo": {
+          "name": "qwen3-coder-480b-turbo (cheap rail primary)"
         },
         "deepseek-ai/DeepSeek-V3.1": {
           "name": "deepseek-v3.1 (cheap rail fallback)"
