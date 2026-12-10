@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  com.braatz.spamgate-spend-pull -- daily pull of the flowers-sms-relay spam gate's L2 (Haiku)
+  Twilio Sync calls into sz-exhaust-ledger/flowers-spamgate-spend.jsonl, the slot
+  adjuster-reconcile.py's gather() reads (SM 1220972931553080; scheduling call: ruling #1639 A).
+
+  Read-only on Twilio, idempotent (resumes by key). The hourly box-driven sz-exhaust-ledger-push.sh
+  vault job pushes whatever this appends; this job never pushes.
+
+  Install:    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.braatz.spamgate-spend-pull.plist
+  Disarm:     launchctl bootout   gui/$(id -u)/com.braatz.spamgate-spend-pull
+  Run now:    launchctl kickstart -k gui/$(id -u)/com.braatz.spamgate-spend-pull
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.braatz.spamgate-spend-pull</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/jasoncbraatz/repos/braatzio-plan/v3/ops/adjuster-dark-hunt/spamgate_spend_pull_cron.sh</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>5</integer>
+        <key>Minute</key><integer>50</integer>
+    </dict>
+
+    <!-- darwin is a laptop that sleeps; a missed run is harmless (idempotent, resumes next day). -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/spamgate-spend-pull.out</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/spamgate-spend-pull.err</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+</dict>
+</plist>
