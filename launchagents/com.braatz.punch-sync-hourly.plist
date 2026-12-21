@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.braatz.punch-sync-hourly</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>/Users/jasoncbraatz/Scripts/punch-sync-hourly.sh</string>
+	</array>
+	<!-- RunAtLoad true: a card added to Asana right before a reboot/sleep should not have to
+	     wait a full hour past the next login just because the window was unlucky. -->
+	<key>RunAtLoad</key>
+	<true/>
+	<!-- 3600s = 1h, matching the card's own DoD: "a card added in Asana with no session running
+	     is a TSV line within 60 min". -->
+	<key>StartInterval</key>
+	<integer>3600</integer>
+	<key>StandardErrorPath</key>
+	<string>/Users/jasoncbraatz/Library/Logs/punch-sync-hourly.stderr.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/jasoncbraatz/Library/Logs/punch-sync-hourly.stdout.log</string>
+</dict>
+</plist>

@@ -120,7 +120,8 @@ VENDOR = re.compile(r"/(\.git|node_modules|__pycache__|venv|\.venv|site-packages
 # PHASE 1 — DISCOVERY. Sweep for the SHAPES an exception record takes. Anything
 # discovered that is not in the registry below is a FAIL, not a shrug.
 # ─────────────────────────────────────────────────────────────────────────────
-KNOWN_MARKERS = {"VANISH-OK:", "ASANA-READ-OK:", "CARD-LINT-OK:", "REF-OK:"}
+KNOWN_MARKERS = {"VANISH-OK:", "ASANA-READ-OK:", "CARD-LINT-OK:", "REF-OK:",
+                 "BOX-REF-OK:", "API-SERVE-OK:"}
 KNOWN_FILES   = {os.path.realpath(p) for p in
                  (BB_ALLOW, FOREIGN, DIVERGE, EPHEMERAL, GE_ALLOW, ARL_BASELINE, CARD_BASE, RD_ALLOW,
                   PG_ALLOW, DS_BASELINE, DC_BASELINE, DSA_ALLOW)}
@@ -601,32 +602,37 @@ else:
 
 # --- 2f. inline markers: each must still be attached to a live offence ---
 print("  --- inline markers ---")
+_MARKER_LINES = None      # [(rel path, line no, text)] for every line carrying any "-OK:" marker
+
 def marker_sites(token):
     """Dedupe by REALPATH: ~/Scripts is half symlink farm, and gate-selfcheck.sh is a
     symlink into darwin-mac-ops — counting a file twice because it has two names is the
-    same class of bug as claiming a NAME when the write lands on an INODE."""
-    sites, seen = [], set()
-    for root in SCAN_ROOTS + [H("Desktop/downloads")]:
-        if not os.path.isdir(root):
-            continue
-        for dp, dn, fn in os.walk(root):
-            if VENDOR.search(dp + "/"):
-                dn[:] = []; continue
-            for f in fn:
-                if not f.endswith(TEXT_EXT) or ".bak" in f:
-                    continue
-                p = os.path.join(dp, f)
-                rp = os.path.realpath(p)
-                if rp in seen:
-                    continue
-                try:
-                    hits = [(rel(p), i, ln.strip())
-                            for i, ln in enumerate(open(p, errors="ignore"), 1) if token in ln]
-                except OSError:
-                    continue
-                if hits:
-                    seen.add(rp); sites += hits
-    return sites
+    same class of bug as claiming a NAME when the write lands on an INODE.
+    The disk is walked ONCE and shared by every marker (it was one full walk per marker)."""
+    global _MARKER_LINES
+    if _MARKER_LINES is None:
+        _MARKER_LINES, seen = [], set()
+        for root in SCAN_ROOTS + [H("Desktop/downloads")]:
+            if not os.path.isdir(root):
+                continue
+            for dp, dn, fn in os.walk(root):
+                if VENDOR.search(dp + "/"):
+                    dn[:] = []; continue
+                for f in fn:
+                    if not f.endswith(TEXT_EXT) or ".bak" in f:
+                        continue
+                    p = os.path.join(dp, f)
+                    rp = os.path.realpath(p)
+                    if rp in seen:
+                        continue
+                    try:
+                        hits = [(rel(p), i, ln.strip())
+                                for i, ln in enumerate(open(p, errors="ignore"), 1) if "-OK:" in ln]
+                    except OSError:
+                        continue
+                    if hits:
+                        seen.add(rp); _MARKER_LINES += hits
+    return [s for s in _MARKER_LINES if token in s[2]]
 
 # VANISH-OK: delegate to the drill that owns the idiom — it reports how many guards are
 # ratified-quiet. A marker the drill does not count is a marker attached to nothing.
@@ -678,6 +684,25 @@ elif asites:
         else:
             print("      live  n=%-4d %-46s lint agrees" % (n, "still sitting on a raw read"))
 
+
+# BOX-REF-OK / API-SERVE-OK: each excuses a road its own guard would refuse. True while that file still
+# holds such a road, judged by the guard's OWN pattern (imported, never copied). The guards and their
+# drills quote the marker as text, so they are not declaration sites.
+import importlib.util
+for token, guard in (("BOX-REF-OK:", H("Scripts/box-ref-guard.py")), ("API-SERVE-OK:", H("Scripts/api-ref-guard.py"))):
+    gsites = [s for s in marker_sites(token) if "ref-guard" not in s[0] and "ratification-census" not in s[0] and s[0].endswith((".py", ".sh", ".json"))]
+    print("    %-15s %d live marker(s)" % (token, len(gsites)))
+    if not gsites:
+        continue
+    try:
+        spec = importlib.util.spec_from_file_location("guard_" + token[:3].lower(), guard)
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); flag = mod.FLAG
+    except Exception as e:
+        cannot("%s could not be loaded (%s), so %d %s marker(s) went unchecked" % (rel(guard), e, len(gsites), token)); continue
+    for f in sorted({s[0] for s in gsites}):
+        full = os.path.expanduser(f)
+        if not flag.search(open(full, errors="ignore").read()):
+            stale("%s in %s excuses a road that is no longer in the file. Delete the marker." % (token, f))
 
 # REF-OK: excuses ONE reference in ONE handoff from G-R. It is true only while that
 # reference is still cited AND still unresolvable; the moment the citation is fixed or

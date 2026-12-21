@@ -203,6 +203,20 @@ gate_na() {   # gate_na <step> <why it does not apply here>
   printf '  n/a    %s does not apply here -- %s\n' "$1" "$2"
 }
 
+gate_small_dod() {   # <tag> -> the ledger file holding THIS session's own `CHARTER small:` stamp, else rc 1
+  local _d="${SESSION_STATE:-$HOME/.local/state/claude-session}" _n _f _b _k
+  # drop the tier, then a trailing session number: big_worker-gateSpray-01 answers to gatespray
+  _n="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  for _k in "$_n" "${_n#*-}" "$(printf '%s' "${_n#*-}" | sed -E 's/-[0-9]+$//')"; do
+    _b="$(printf '%s' "$_k" | tr -cd '[:alnum:]')"; [ -n "$_b" ] || continue
+    for _f in "$_d"/*.log; do
+      [ -f "$_f" ] && [ "$(basename "$_f" .log | tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]')" = "$_b" ] || continue
+      grep -q '^CHARTER small:' "$_f" && [ -n "$(find "$_f" -mmin -720 2>/dev/null)" ] && { printf '%s' "$_f"; return 0; }
+    done
+  done
+  return 1
+}
+
 # THE OPT-OUT PREDICATE IS A NAMED FUNCTION, for the same reason gate_verdict_is_pass is: so
 # gate-charter-drill.sh can extract and execute THIS text instead of a copy of it.
 # TRUE only when the session declared itself unchartered AND charter-read could NOT resolve it
@@ -475,7 +489,8 @@ done
 # session-out --cleared --function (3253dd5). All hermetic (scratch repos/state, stub lessons.py),
 # all green and under ~5 s on feynman 2026-10-09, so there was no cost argument for a baseline row.
 gate_ran "G-AW#wired"
-for _wdrill in "$HOME/Scripts/claude-hooks/no-stash-in-live-lane-drill.sh" "$HOME/Scripts/ledger-offbox-pan-drill.sh" "$HOME/Scripts/session-out-function-drill.sh"; do
+for _wdrill in "$HOME/Scripts/claude-hooks/no-stash-in-live-lane-drill.sh" "$HOME/Scripts/ledger-offbox-pan-drill.sh" "$HOME/Scripts/session-out-function-drill.sh" \
+  "$HOME/Scripts/breath-jot-drill.sh" "$HOME/Scripts/qa-watch-ghost-drill.sh" "$HOME/Scripts/roster-mint-drill.sh" "$HOME/Scripts/virtiofsd-watch-drill.sh"; do   # last four: orphans until 2026-12-21; one had been red on the Mac unseen
   _wdname="$(basename "$_wdrill")"
   if [ -f "$_wdrill" ]; then
     bold "=== G-AW#wired · $_wdname (offline) ==="
@@ -2823,6 +2838,12 @@ if [ -x "$CHARTER_READ" ] && [ -f "$CHARTER_REG" ]; then
       bold "=== G-AL · the session knew what DONE looks like ==="
       gate_na "G-AL" "unchartered by design ($(gate_charter_na_why)) -- '$_ch_key' is not a registered charter key and is not meant to be"
       gate_na "G-AL#board" "no charter, so no generated DONE board exists to be stale"
+    elif [ -z "$_ch_row" ] && _ch_smallf="$(gate_small_dod "$_ch_tag")"; then
+      # `session-in --small '<DoD>'` stamped a definition of done at the door and promised "the wrap reads
+      # it". Nothing here did, so every small fix wrapped RED for a board it cannot have (2026-12-21).
+      bold "=== G-AL · the session knew what DONE looks like ==="
+      printf '  ok     small fix, DoD stamped at the door: %s\n' "$(sed -n 's/^SMALL-DOD [^ ]* //p' "$_ch_smallf" | head -1)"
+      gate_na "G-AL#board" "a small fix has one sentence of DoD, not a generated board"
     elif [ -z "$_ch_row" ]; then
       # NOT silence. A multi-session project with no written definition of done is the very
       # condition this step exists to surface -- it is how -21..-25 happened.

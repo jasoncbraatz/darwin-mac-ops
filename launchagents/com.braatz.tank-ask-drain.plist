@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- tank-ask-drain: darwin's GUI-domain half of tank-ask (n8n-stack/tools/tank/). n8n asks the
+     subscription tank for a model answer over ssh; only an Aqua-domain process can read the
+     Claude Keychain credential, so this agent runs the model and writes the reply file.
+     Ruling: docs/THE-API-IS-FOR-BRAATZBOOKS.md.   Work order: docs/handoffs/apiToTank.md.
+     KILL SWITCH: touch ~/.config/strike-zone/tank-ask.OFF     AUDIT: ~/.tank-ask/drain.log
+     INSTALL/UNDO: tools/tank/install-darwin.sh [uninstall] -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.braatz.tank-ask-drain</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/jasoncbraatz/repos/n8n-stack/tools/tank/tank_ask_drain.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/Users/jasoncbraatz/Scripts:/Users/jasoncbraatz/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <!-- WatchPaths fires the drain the moment a request lands (two of the five text people, so
+       latency matters); StartInterval is the backstop if a filesystem event is missed. -->
+  <key>WatchPaths</key>
+  <array><string>/Users/jasoncbraatz/.tank-ask/queue</string></array>
+  <key>StartInterval</key><integer>15</integer>
+  <key>RunAtLoad</key><true/>
+  <!-- launchd's unset default is 10s: a second queue drop inside that window is silently
+       swallowed until the window clears, adding ~5s to every back-to-back tank call. -->
+  <key>ThrottleInterval</key><integer>1</integer>
+  <!-- The answer is forked and must outlive the drain (same lesson as cdw-dispatch-drain,
+       measured 2026-09-17: without this launchd kills the process group on exit). -->
+  <key>AbandonProcessGroup</key><true/>
+  <key>StandardErrorPath</key><string>/Users/jasoncbraatz/.tank-ask/drain.err</string>
+</dict>
+</plist>

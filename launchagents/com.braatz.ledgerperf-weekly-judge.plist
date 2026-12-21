@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- com.braatz.ledgerperf-weekly-judge -- the WEEKLY clock under the ledgerPerf OPS watch (SM
+     1219997178608227, nightCrew i2137). Runs v3/ops/perf/ledgerperf-weekly-judge.sh on darwin
+     (this box), which runs the FROZEN ledgerperf-walk.py --n 20 and, on RED only, writes one
+     morning-desk edition (the desk row alarm; GREEN is silent). UNDO: launchctl bootout
+     gui/$(id -u)/com.braatz.ledgerperf-weekly-judge && rm
+     ~/Library/LaunchAgents/com.braatz.ledgerperf-weekly-judge.plist   (deletes only the schedule;
+     the walker, the watch card and any past desk editions are untouched). RELOAD: bootout +
+     bootstrap, never kickstart -k. -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.braatz.ledgerperf-weekly-judge</string>
+<key>ProgramArguments</key><array>
+  <string>/bin/bash</string>
+  <string>/Users/jasoncbraatz/repos/braatzio-plan/v3/ops/perf/ledgerperf-weekly-judge.sh</string>
+</array>
+<!-- Sundays 03:10 -- off-hours, after the 06:15Z-adjacent daily jobs' usual window and clear of
+     the ops-daily-judge/cqi-weekly Monday-morning cluster. -->
+<key>StartCalendarInterval</key>
+<dict>
+  <key>Weekday</key><integer>0</integer>
+  <key>Hour</key><integer>3</integer>
+  <key>Minute</key><integer>10</integer>
+</dict>
+<key>RunAtLoad</key><false/>
+<key>EnvironmentVariables</key><dict>
+  <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+</dict>
+<key>StandardOutPath</key><string>/Users/jasoncbraatz/.local/state/ledgerperf-weekly-judge/launchd.out</string>
+<key>StandardErrorPath</key><string>/Users/jasoncbraatz/.local/state/ledgerperf-weekly-judge/launchd.err</string>
+</dict></plist>

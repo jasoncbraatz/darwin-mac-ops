@@ -43,7 +43,19 @@ SKIP_DIRS = {
     "__pycache__", "dist", "build", "vendor", ".mypy_cache", ".pytest_cache",
     "site-packages", ".next", ".cache", ".tox", ".eggs", "coverage",
     "htmlcov", ".terraform", "worktrees", ".worktrees", "quarantine",
+    "llama.cpp",          # an upstream fork: their CI scripts are not ours to edit
 }
+# ~/Desktop/downloads/from-home-<date>: a gitignored dump of old loose scratch. Nothing runs it.
+SKIP_PREFIXES = ("from-home-",)
+
+
+def is_linked_worktree(d):
+    """A `git worktree` checkout holds the same committed files as its main repo, which is scanned."""
+    try:
+        with open(os.path.join(d, ".git"), encoding="utf-8") as fh:
+            return "/worktrees/" in fh.read(4096)
+    except OSError:                       # no .git here, or .git is a directory: a real repo
+        return False
 
 SCAN_EXT = {".sh", ".bash", ".zsh", ".ksh", ".md", ".markdown", ".txt",
             ".rst", ".py", ".yml", ".yaml"}
@@ -144,6 +156,11 @@ def bare_pipe_indices(line, doc_mode=False):
             depth += 1
             i += 2
             continue
+        if c == "$" and i + 1 < n and line[i + 1] == "{":   # ${s%%|*}: that `|` is a pattern, not a pipe
+            j = line.find("}", i)
+            if j > 0:
+                i = j + 1
+                continue
         if c == ")" and depth > 0:
             depth -= 1
             i += 1
@@ -233,8 +250,11 @@ def walk(roots):
         if not os.path.isdir(root):
             continue
         for dirpath, dirnames, filenames in os.walk(root):
+            if dirpath != root and is_linked_worktree(dirpath):
+                dirnames[:] = []
+                continue
             dirnames[:] = [d for d in dirnames
-                           if d not in SKIP_DIRS and not d.startswith(".git")]
+                           if d not in SKIP_DIRS and not d.startswith((".git",) + SKIP_PREFIXES)]
             for name in filenames:
                 path = os.path.join(dirpath, name)
                 if os.path.islink(path):
@@ -386,6 +406,7 @@ BAD = [
     (["~/Scripts/w.sh | tail -25 && echo $?"], "VIOLATION"),
     (["python3 tool.py --audit | head -40 ; rc=$?"], "VIOLATION"),
     (["make test | tee out.log", "echo $?"], "VIOLATION"),
+    (["n=${s%%|*} | tail -1; rc=$?"], "VIOLATION"),       # a real pipe after an expansion still trips
     (["    ./gate.sh | grep -c UNMET", "    echo $?"], "VIOLATION"),
     (["python3 r.py 2>&1 | sed -n '1,60p'", 'echo "rc=$?"'], "VIOLATION"),
     (["cmd | tail -1", "if [ $? -ne 0 ]; then exit 1; fi"], "VIOLATION"),
@@ -399,6 +420,7 @@ GOOD = [
     ["| Command | Meaning |"],
     ["echo 'a|b'; echo $?"],
     ["cmd_one | cmd_two"],
+    ["n=${s%%|*}; out=$(${s#*|} 2>&1); rc=$?"],   # a parameter expansion's `|` (2026-12-21)
     ["cmd >out.txt", "echo $?"],
     ["cmd | tail -1", "some_other_command --flag"],
     # $? belongs to the substitution, whose last command is the tool: correct

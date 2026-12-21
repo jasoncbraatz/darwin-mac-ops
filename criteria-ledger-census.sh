@@ -111,11 +111,31 @@ WORKTREE_DUPES=()
 ledger_suffix() { local x="$1"; x="${x#$HOME/code/}"; x="${x#$HOME/repos/}"; printf '%s' "$x"; }
 REGISTERED_SUFFIXES="$(printf '%s\n' "$REGISTERED" | while IFS= read -r r; do [ -n "$r" ] && ledger_suffix "$r"; echo; done)"
 
+# ...and a SECOND CLONE of a registered repo under another folder name (downloads/domain-inventory-repo):
+# same origin, same relative path, tracked. Not a second project (big_worker-gateSpray-01, 2026-12-21).
+origin_key() {   # <file> -> "<origin url>|<path inside the repo>", or empty
+  local d top url
+  d="$(dirname "$1")"; top="$(git -C "$d" rev-parse --show-toplevel 2>/dev/null)" || return 0
+  url="$(git -C "$d" remote get-url origin 2>/dev/null)" || return 0
+  printf '%s|%s%s' "$url" "$(git -C "$d" rev-parse --show-prefix)" "$(basename "$1")"
+}
+is_second_clone() {
+  local k r; k="$(origin_key "$1")"; [ -n "$k" ] || return 1
+  while IFS= read -r r; do
+    [ "$(basename "$r")" = "$(basename "$1")" ] && [ -f "$r" ] && [ "$(origin_key "$r")" = "$k" ] && return 0
+  done <<< "$REGISTERED"
+  return 1
+}
+
 for f in "${LEDGERS[@]}"; do
   if printf '%s\n' "$REGISTERED" | grep -qxF "$f"; then
     continue
   fi
   if printf '%s\n' "$REGISTERED_SUFFIXES" | grep -qxF "$(ledger_suffix "$f")" && ledger_is_tracked "$f"; then
+    continue
+  fi
+  if ledger_is_tracked "$f" && is_second_clone "$f"; then
+    WORKTREE_DUPES+=("$f")
     continue
   fi
   if in_linked_worktree "$f" && ledger_is_tracked "$f"; then
@@ -138,6 +158,9 @@ while IFS=$'\t' read -r _key _repo _crit _brief; do
   case "$_key" in ''|'#'*) continue ;; esac
   [ -n "${_crit:-}" ] || continue
   _crit="${_crit//\$HOME/$HOME}"; _crit="${_crit/#\~/$HOME}"
+  # Only a row whose command WRITES a board can collide. `cat <doc>` / `hat qa` / student-in rows
+  # render nothing, and were reported as nine collisions (big_worker-gateSpray-01, 2026-12-21).
+  case "${_brief:-}" in *board.py*|*gen-done.py*) ;; *) continue ;; esac
   _out=""
   if printf '%s' "${_brief:-}" | grep -q -- '--out '; then
     _out="$(printf '%s' "$_brief" | sed -E 's/.*--out[[:space:]]+([^[:space:]]+).*/\1/')"
@@ -146,13 +169,16 @@ while IFS=$'\t' read -r _key _repo _crit _brief; do
     _out="$(dirname "$_crit")/CHECKLIST.md"
   fi
   _prev="$(printf '%s\n' "$_OUTSEEN" | awk -F'\t' -v o="$_out" '$1==o {print $2; exit}')"
-  if [ -n "$_prev" ]; then
+  _pcrit="$(printf '%s\n' "$_OUTSEEN" | awk -F'\t' -v o="$_out" '$1==o {print $3; exit}')"
+  if [ -n "$_prev" ] && [ "$_pcrit" = "$_crit" ]; then
+    :   # two names for ONE project (same criteria, same board): an alias, not a collision
+  elif [ -n "$_prev" ]; then
     printf '  RED   board-path collision: %s and %s both render to %s -- give one of them an explicit --out\n' \
       "$_prev" "$_key" "${_out/#$HOME/~}"
     _COLL=1
   else
     _OUTSEEN="$_OUTSEEN
-$_out	$_key"
+$_out	$_key	$_crit"
   fi
 done < "$REG"
 if [ "$_COLL" -eq 1 ]; then
@@ -195,7 +221,7 @@ fi
 
 say "=== criteria-ledger census: ${#LEDGERS[@]} ledger(s) found, ${#ORPHANS[@]} unregistered"
 if [ "${#WORKTREE_DUPES[@]}" -gt 0 ]; then
-  say "  note  ${#WORKTREE_DUPES[@]} tracked copy/copies skipped inside linked git worktrees (the rail's lanes);"
+  say "  note  ${#WORKTREE_DUPES[@]} tracked copy/copies skipped: linked git worktrees (the rail's lanes) or a second clone;"
   say "        each is the SAME committed file as its canonical repo, already registered there:"
   for _d in "${WORKTREE_DUPES[@]}"; do say "          $_d"; done
 fi

@@ -231,13 +231,15 @@ printf '\nlaunchd-census: %d repo-backed (%d ratified-divergent, %d ratified-eph
 if [ "$unbacked" -gt 0 ] || [ "$missing" -gt 0 ]; then
   printf 'UNBACKED — these schedules exist nowhere but darwin:%s\n' "$UNBACKED_LIST"
   printf '\nFix: copy each plist beside the script it runs, inside that script'"'"'s repo, then commit.\n'
-  exit 1
 fi
+# Name BOTH classes before exiting: this used to exit 1 here, so a DIVERGED job was counted in the
+# summary and never named while anything was unbacked (big_worker-gateSpray-01, 2026-12-21).
 if [ "$diverged" -gt 0 ]; then
   printf 'DIVERGED — the vault copy would NOT reproduce the running job:%s\n' "$DIVERGED_LIST"
   printf '\nFix: reconcile the two, or ratify the difference WITH A REASON in %s\n' "${DIVERGE_LIST/#$HOME/~}"
   printf '     (a deliberate omission — e.g. a credential that must not be committed — is a\n'
   printf '      legitimate ratification ONLY if restoring without it fails CLOSED. Check that.)\n'
-  exit 3
 fi
+[ "$unbacked" -gt 0 ] || [ "$missing" -gt 0 ] && exit 1
+[ "$diverged" -gt 0 ] && exit 3
 exit 0

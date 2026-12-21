@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- com.braatz.ledger-ask-stale-watch -- the DAILY clock under the ledgerAutoCatText OPS watch's
+     leg 1 (SM 1219226588992869, nightCrew i2148). Runs v3/ops/ledger-ask-stale-watch.sh on darwin
+     (this box), which sshes to flowers and runs the card's own telemetry SQL read-only against
+     vault_braatz1, and on RED (any ask open > 1 day) only, writes one morning-desk edition (the
+     desk row alarm; GREEN is silent). UNDO: launchctl bootout
+     gui/$(id -u)/com.braatz.ledger-ask-stale-watch && rm
+     ~/Library/LaunchAgents/com.braatz.ledger-ask-stale-watch.plist   (deletes only the schedule;
+     the probe, the watch card and any past desk editions are untouched). RELOAD: bootout +
+     bootstrap, never kickstart -k. -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.braatz.ledger-ask-stale-watch</string>
+<key>ProgramArguments</key><array>
+  <string>/bin/bash</string>
+  <string>/Users/jasoncbraatz/repos/braatzio-plan/v3/ops/ledger-ask-stale-watch.sh</string>
+</array>
+<!-- Daily 03:40 -- clear of the ledgerperf-weekly-judge (03:10), text-between-weekly-judge
+     (Sundays 03:25), and the apiCreditCanary drill timer (daily 03:17). -->
+<key>StartCalendarInterval</key>
+<dict>
+  <key>Hour</key><integer>3</integer>
+  <key>Minute</key><integer>40</integer>
+</dict>
+<key>RunAtLoad</key><false/>
+<key>EnvironmentVariables</key><dict>
+  <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+</dict>
+<key>StandardOutPath</key><string>/Users/jasoncbraatz/.local/state/ledger-ask-stale-watch/launchd.out</string>
+<key>StandardErrorPath</key><string>/Users/jasoncbraatz/.local/state/ledger-ask-stale-watch/launchd.err</string>
+</dict></plist>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.braatz.snap-payoff-remind</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/zsh</string><string>/Users/jasoncbraatz/Scripts/snap-payoff-remind.sh</string></array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Month</key><integer>2</integer><key>Day</key><integer>11</integer><key>Hour</key><integer>10</integer><key>Minute</key><integer>17</integer></dict>
+    <dict><key>Month</key><integer>2</integer><key>Day</key><integer>18</integer><key>Hour</key><integer>10</integer><key>Minute</key><integer>17</integer></dict>
+    <dict><key>Month</key><integer>2</integer><key>Day</key><integer>25</integer><key>Hour</key><integer>10</integer><key>Minute</key><integer>17</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/Users/jasoncbraatz/Library/Logs/snap-payoff-remind.log</string>
+  <key>StandardErrorPath</key><string>/Users/jasoncbraatz/Library/Logs/snap-payoff-remind.log</string>
+</dict>
+</plist>

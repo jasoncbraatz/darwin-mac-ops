@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- com.braatz.sentinel-held-watch -- the WEEKLY clock under the ledgerTextBind OPS watch
+     (SM 1219542124301112, nightCrew i2140). Runs v3/ops/sentinel-held-watch.sh on darwin (this
+     box), which sshes to flowers and runs the three read-only sentinel queries from the card's
+     own notes across every vault_<tenant> db that has ledger.send_queue, and on RED (any
+     asking:unaffirmed row held >1 day, or a send_bind_never_wires-shape violation) only, writes
+     one morning-desk edition (the desk row alarm; GREEN is silent). UNDO: launchctl bootout
+     gui/$(id -u)/com.braatz.sentinel-held-watch && rm
+     ~/Library/LaunchAgents/com.braatz.sentinel-held-watch.plist   (deletes only the schedule;
+     the sentinel, the watch card and any past desk editions are untouched). RELOAD: bootout +
+     bootstrap, never kickstart -k. -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.braatz.sentinel-held-watch</string>
+<key>ProgramArguments</key><array>
+  <string>/bin/bash</string>
+  <string>/Users/jasoncbraatz/repos/braatzio-plan/v3/ops/sentinel-held-watch.sh</string>
+</array>
+<!-- Sundays 03:40 -- clear of ledgerperf-weekly-judge (03:10) and text-between-weekly-judge
+     (03:25). -->
+<key>StartCalendarInterval</key>
+<dict>
+  <key>Weekday</key><integer>0</integer>
+  <key>Hour</key><integer>3</integer>
+  <key>Minute</key><integer>40</integer>
+</dict>
+<key>RunAtLoad</key><false/>
+<key>EnvironmentVariables</key><dict>
+  <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+</dict>
+<key>StandardOutPath</key><string>/Users/jasoncbraatz/.local/state/sentinel-held-watch/launchd.out</string>
+<key>StandardErrorPath</key><string>/Users/jasoncbraatz/.local/state/sentinel-held-watch/launchd.err</string>
+</dict></plist>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- com.braatz.n8n-dns-parity.plist - periodic re-run of n8n-stack/tools/dns_parity_check.py
+     --once on darwin, so a future regression (reimage, cloud-init re-template, a 4th box) cards
+     itself via /var/tmp/dns-parity-check.json + a nonzero exit instead of waiting for a lane to
+     re-measure by hand. Card 1218682087482259, nightCrew i2110's named follow-up.
+     Installed by: nightCrew (local lane). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.braatz.n8n-dns-parity</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/jasoncbraatz/repos/n8n-stack/tools/dns_parity_check.py</string>
+    <string>--once</string>
+  </array>
+  <key>StartInterval</key><integer>1800</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/Users/jasoncbraatz/.local/state/n8n-dns-parity/launchd.out</string>
+  <key>StandardErrorPath</key><string>/Users/jasoncbraatz/.local/state/n8n-dns-parity/launchd.err</string>
+</dict>
+</plist>
