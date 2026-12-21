@@ -311,8 +311,14 @@ def quoted_as_wrong(lines, i, is_doc, path=""):
     return any(WARNS_RE.search(lines[j]) for j in range(lo, hi))
 
 
+# `cmd | grep -q FOO; rc=$?`: grep -q prints nothing, so its exit code is the only reason to run it. The
+# reader wants grep's verdict and gets it. `grep -c` and plain `grep` print, so they still trip. Scripts
+# only. (2026-12-21: 7 of 15 reds were this shape, in rulers a worker may not edit to add an opt-out.)
+GREP_Q_RE = re.compile(r"^\s*(?:command\s+)?[ef]?grep\s+(?:-[A-Za-z]+\s+)*(?:-[A-Za-z]*q[A-Za-z]*|--quiet|--silent)\b")
+
+
 def scan_lines(lines, is_doc=False, path=""):
-    """Yield (lineno, kind, text). kind in VIOLATION / SUBST-LAST / QUOTED."""
+    """Yield (lineno, kind, text). kind in VIOLATION / SUBST-LAST / QUOTED / PIPEFAIL-OK / GREP-Q."""
     for i, raw in enumerate(lines):
         line = raw.rstrip("\n")
         if not line.strip() or FENCE_RE.match(line):
@@ -336,6 +342,8 @@ def scan_lines(lines, is_doc=False, path=""):
             if sep is not None and RC_READ_RE.search(work[sep:]):
                 if quoted_as_wrong(lines, i, is_doc, path):
                     kind = "QUOTED"
+                elif not is_doc and GREP_Q_RE.match(work[bars[-1] + 1:]):
+                    kind = "GREP-Q"
                 elif not is_doc and pipefail_before(lines, i):
                     kind = "PIPEFAIL-OK"
                 else:
@@ -359,6 +367,8 @@ def scan_lines(lines, is_doc=False, path=""):
                 if NEXT_LINE_RC_RE.match(nxt) and "$(" not in nxt.split("$?")[0]:
                     if quoted_as_wrong(lines, i, is_doc, path):
                         kind = "QUOTED"
+                    elif not is_doc and GREP_Q_RE.match(work[bars[-1] + 1:]):
+                        kind = "GREP-Q"
                     elif not is_doc and pipefail_before(lines, i):
                         kind = "PIPEFAIL-OK"
                     else:
@@ -406,6 +416,8 @@ BAD = [
     (["~/Scripts/w.sh | tail -25 && echo $?"], "VIOLATION"),
     (["python3 tool.py --audit | head -40 ; rc=$?"], "VIOLATION"),
     (["make test | tee out.log", "echo $?"], "VIOLATION"),
+    (["tool | grep -E 'q'; rc=$?"], "VIOLATION"),         # prints: only a QUIET grep is a bare verdict
+    (["tool | grep -q X | tail -1; rc=$?"], "VIOLATION"),  # grep -q must be LAST in the pipe
     (["n=${s%%|*} | tail -1; rc=$?"], "VIOLATION"),       # a real pipe after an expansion still trips
     (["    ./gate.sh | grep -c UNMET", "    echo $?"], "VIOLATION"),
     (["python3 r.py 2>&1 | sed -n '1,60p'", 'echo "rc=$?"'], "VIOLATION"),
@@ -420,6 +432,8 @@ GOOD = [
     ["| Command | Meaning |"],
     ["echo 'a|b'; echo $?"],
     ["cmd_one | cmd_two"],
+    ["tool --selftest | tail -1 | grep -q 'GREEN$'; rc=$?"],
+    ["printf x | grep -Eq '^x'", "held=$?"],
     ["n=${s%%|*}; out=$(${s#*|} 2>&1); rc=$?"],   # a parameter expansion's `|` (2026-12-21)
     ["cmd >out.txt", "echo $?"],
     ["cmd | tail -1", "some_other_command --flag"],
