@@ -73,14 +73,28 @@ if [ -n "$SELFTEST" ]; then
   exit "$FAIL"
 fi
 
-PROBE_OUT="$(PYTHONPATH="$FINTABLE_MCP_SRC" timeout 45 "$FINTABLE_PY" -c '
+PYCODE='
 import asyncio, sys
 from fintable_mcp.server import fintable_list_accounts, ListAccountsInput
 try:
     print(asyncio.run(fintable_list_accounts(ListAccountsInput())))
 except Exception as e:
     print(f"PROBE EXCEPTION: {e}")
-' 2>>"$LOG")"
+'
+# launchd GUI agents get PATH=/usr/bin:/bin:/usr/sbin:/sbin, which has no `timeout` -- a bare
+# `timeout 45 ...` call exits 127 every single run under launchd (though it works fine from an
+# interactive shell, where /opt/homebrew/bin is already on PATH). RC 127 then fails the
+# `PROBE_RC -eq 0` check below, so every day looked like "auth dead" regardless of the real
+# state -- a false-alarm machine, the exact failure this watcher was supposed to avoid.
+TIMEOUT_BIN="/opt/homebrew/bin/timeout"
+[ -x "$TIMEOUT_BIN" ] || TIMEOUT_BIN="/opt/homebrew/bin/gtimeout"
+if [ -x "$TIMEOUT_BIN" ]; then
+  CMD=("$TIMEOUT_BIN" 45 "$FINTABLE_PY" -c "$PYCODE")
+else
+  log "no timeout binary found (checked /opt/homebrew/bin/timeout, gtimeout) -- running probe with no timeout wrapper"
+  CMD=("$FINTABLE_PY" -c "$PYCODE")
+fi
+PROBE_OUT="$(PYTHONPATH="$FINTABLE_MCP_SRC" "${CMD[@]}" 2>>"$LOG")"
 PROBE_RC=$?
 [ -n "$FORCE_FAIL" ] && PROBE_OUT='Error: Authentication failed (HTTP 419). Your session has likely expired. (forced)'
 
