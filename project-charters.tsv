@@ -109,3 +109,4 @@ wozline	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/dod/wozLine-01-2026
 wozcarrier	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/handoffs/wozCarrier-01-DoD.md	cat $HOME/repos/braatzio-plan/docs/handoffs/wozCarrier-01-DoD.md
 wozstripe	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/DOD-wozStripe-01.md	cat $HOME/repos/braatzio-plan/docs/DOD-wozStripe-01.md
 qbolitearch	~/repos/braatzio-plan	$HOME/repos/braatzio-plan/docs/potemkin/qbo-lite/done-criteria-qbolitearch.tsv	cat $HOME/repos/braatzio-plan/docs/potemkin/qbo-lite/done-criteria-qbolitearch.tsv
+nightCrew	~/repos/night-crew	$HOME/repos/night-crew/docs/done-criteria.tsv	python3 $HOME/Scripts/handoff-kit/board.py --criteria $HOME/repos/night-crew/docs/done-criteria.tsv --project nightCrew --out $HOME/repos/night-crew/docs/CHECKLIST.md --brief
