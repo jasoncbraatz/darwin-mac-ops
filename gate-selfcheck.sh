@@ -490,7 +490,8 @@ done
 # all green and under ~5 s on feynman 2026-10-09, so there was no cost argument for a baseline row.
 gate_ran "G-AW#wired"
 for _wdrill in "$HOME/Scripts/claude-hooks/no-stash-in-live-lane-drill.sh" "$HOME/Scripts/ledger-offbox-pan-drill.sh" "$HOME/Scripts/session-out-function-drill.sh" \
-  "$HOME/Scripts/breath-jot-drill.sh" "$HOME/Scripts/qa-watch-ghost-drill.sh" "$HOME/Scripts/roster-mint-drill.sh" "$HOME/Scripts/virtiofsd-watch-drill.sh"; do   # last four: orphans until 2026-12-21; one had been red on the Mac unseen
+  "$HOME/Scripts/breath-jot-drill.sh" "$HOME/Scripts/qa-watch-ghost-drill.sh" "$HOME/Scripts/roster-mint-drill.sh" "$HOME/Scripts/virtiofsd-watch-drill.sh" \
+  "$HOME/Scripts/session-out-deleted-attrib-drill.sh" "$HOME/Scripts/session-out-twoseats-drill.sh"; do   # 2nd row: orphans until 2026-12-21, one red on the Mac unseen; 3rd: until 2027-01-01
   _wdname="$(basename "$_wdrill")"
   if [ -f "$_wdrill" ]; then
     bold "=== G-AW#wired · $_wdname (offline) ==="
