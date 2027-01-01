@@ -36,6 +36,21 @@ fi
 . "$LIB"
 ge_load_allow
 
+# --- the BraatzBooks fence (architect-braatzbooks-01, 2027-01-01) ----------------------------------------
+# Jason: "nightCrew should no longer touch anything that has to do with braatzbooks - full stop." The crew's picker no
+# longer deals those cards; this is the second lock: a commit in a BraatzBooks repo by a night-crew worker is refused.
+# bb_fence.py decides both halves (is this repo BraatzBooks', is this process the crew). Everyone else passes untouched.
+# It sits ABOVE both exec paths: a deletions-only commit leaves early and must be refused too.
+# Fails OPEN without the fence file, CLOSED on a hit. No switch: the crew could flip one.
+estate_bb_fence() {
+  _bbf="$HOME/repos/night-crew/bb_fence.py"
+  [ -f "$_bbf" ] || return 0
+  _top="$(git rev-parse --show-toplevel 2>/dev/null)" || return 0
+  python3 "$_bbf" --commit "$_top"
+  [ $? -ne 3 ]
+}
+estate_bb_fence || exit 1
+
 # --- the roster brake (A1, 2026-08-14; State Machine 1217468064910605) ------------
 # Deferred six sessions. Every cloud session shares ONE working tree on darwin, and
 # `git add -A` stages a sibling's half-finished edits under YOUR message; the roster's
